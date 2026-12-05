@@ -26,6 +26,25 @@
   let hair = $derived(HAIR_COLORS[look.hairColor] ?? HAIR_COLORS[0]!);
   let tone = $derived(BLUSH_TONES[look.blush] ?? BLUSH_TONES[0]!);
 
+  // Face silhouettes share the same crown and feature positions so every
+  // hairstyle continues to frame every face. Lower cheeks, jaw, and chin
+  // carry the personality.
+  const FACE_PATHS = [
+    // Round
+    'M120 30 C165 30 193 60 196 108 C198 142 188 176 168 195 C153 209 138 214 120 214 C102 214 87 209 72 195 C52 176 42 142 44 108 C47 60 75 30 120 30 Z',
+    // Oval
+    'M120 28 C154 28 177 56 180 105 C182 144 174 182 159 204 C148 220 135 225 120 225 C105 225 92 220 81 204 C66 182 58 144 60 105 C63 56 86 28 120 28 Z',
+    // Square
+    'M120 30 C166 30 194 58 198 104 C201 140 201 172 191 194 C181 210 159 217 120 217 C81 217 59 210 49 194 C39 172 39 140 42 104 C46 58 74 30 120 30 Z',
+    // Heart
+    'M120 29 C170 29 199 59 200 107 C201 142 190 171 174 192 C160 209 140 219 120 221 C100 219 80 209 66 192 C50 171 39 142 40 107 C41 59 70 29 120 29 Z',
+    // Long
+    'M120 28 C157 28 185 56 188 105 C190 146 182 184 168 205 C156 220 138 224 120 224 C102 224 84 220 72 205 C58 184 50 146 52 105 C55 56 83 28 120 28 Z',
+  ];
+  const EAR_SHIFT = [0, 8, -2, -3, 5];
+  let facePath = $derived(FACE_PATHS[look.face] ?? FACE_PATHS[0]!);
+  let earShift = $derived(EAR_SHIFT[look.face] ?? 0);
+
   let blinking = $state(false);
 
   $effect(() => {
@@ -99,6 +118,9 @@
         <stop offset="0.55" stop-color="#44302d" />
         <stop offset="1" stop-color="#2a1c1b" />
       </radialGradient>
+      <clipPath id="face-{uid}">
+        <path d={facePath} />
+      </clipPath>
     </defs>
 
     <ellipse cx="120" cy="252" rx="78" ry="11" fill="#7d4a45" opacity="0.11" />
@@ -172,20 +194,56 @@
               <path d="M153 35 C165 32 176 38 181 48" />
               <path d="M184 110 C190 118 191 128 187 136" />
             </g>
-          {:else}
+          {:else if look.hair === 5}
             <path
               d="M48 110 C41 67 68 33 110 27 C157 21 197 46 200 92 C202 112 195 128 200 146 C206 170 194 186 200 206 C206 226 192 243 200 258 L175 258 C184 238 174 220 180 198 C186 178 178 160 184 140 C190 118 180 94 162 82 C139 100 112 106 84 93 C67 103 58 123 58 147 C58 173 66 192 60 211 C56 227 64 244 56 258 L34 258 C24 238 34 216 30 194 C26 168 36 142 40 122 C42 116 44 112 48 110 Z"
               fill="url(#hairback-{uid})"
             />
             <path d="M54 158 C62 148 58 136 64 126" stroke={hair.light} stroke-width="3" fill="none" opacity="0.3" stroke-linecap="round" />
             <path d="M190 158 C184 146 190 134 186 122" stroke={hair.light} stroke-width="3" fill="none" opacity="0.3" stroke-linecap="round" />
+          {:else if look.hair === 6}
+            <path
+              d="M49 118 C41 76 65 34 105 28 C151 22 194 44 198 88 C200 102 196 116 190 126 C187 107 179 92 166 82 C151 90 135 92 121 84 C105 92 85 94 69 84 C59 94 53 108 53 128 C51 137 47 132 49 118 Z"
+              fill="url(#hairback-{uid})"
+            />
+            <path d="M51 116 C46 127 46 139 52 150 C56 141 58 129 64 121 Z" fill="url(#hairback-{uid})" />
+            <path d="M189 116 C194 127 194 139 188 150 C184 141 182 129 176 121 Z" fill="url(#hairback-{uid})" />
+          {:else if look.hair === 7}
+            <path
+              d="M49 112 C43 70 66 34 106 28 C152 21 195 44 198 89 C200 104 196 118 190 128 C188 107 180 93 168 83 C151 94 135 94 123 85 C106 96 86 96 72 84 C61 94 54 108 52 126 C50 136 46 130 49 112 Z"
+              fill="url(#hairback-{uid})"
+            />
+            <path d="M52 118 C48 132 50 146 58 156 C61 144 60 132 64 122 Z" fill="url(#hairback-{uid})" />
+            <path d="M188 118 C192 132 190 146 182 156 C179 144 180 132 176 122 Z" fill="url(#hairback-{uid})" />
+          {:else if look.hair === 8}
+            <circle cx="79" cy="28" r="23" fill="url(#hairback-{uid})" />
+            <circle cx="161" cy="28" r="23" fill="url(#hairback-{uid})" />
+            <path d="M62 18 C69 9 84 6 94 13" stroke={hair.light} stroke-width="3" fill="none" stroke-linecap="round" opacity="0.45" />
+            <path d="M146 13 C156 6 171 9 178 18" stroke={hair.light} stroke-width="3" fill="none" stroke-linecap="round" opacity="0.45" />
+            <path
+              d="M49 112 C43 70 66 34 106 28 C152 21 195 44 198 89 C200 104 196 118 190 128 C188 107 180 93 168 83 C151 94 135 94 123 85 C106 96 86 96 72 84 C61 94 54 108 52 126 C50 136 46 130 49 112 Z"
+              fill="url(#hairback-{uid})"
+            />
+          {:else if look.hair === 9}
+            <path
+              d="M49 112 C43 70 66 34 106 28 C152 21 195 44 198 89 C200 104 196 118 190 128 C188 107 180 93 168 83 C151 94 135 94 123 85 C106 96 86 96 72 84 C61 94 54 108 52 126 C50 136 46 130 49 112 Z"
+              fill="url(#hairback-{uid})"
+            />
+            <path
+              d="M172 58 C193 30 222 40 226 70 C229 95 213 112 218 137 C223 161 234 183 226 208 C220 228 204 231 196 216 C188 201 190 181 184 161 C178 141 176 117 172 96 C169 80 169 68 172 58 Z"
+              fill="url(#hairback-{uid})"
+            />
+            <path d="M196 62 C211 68 219 82 220 99" stroke={hair.light} stroke-width="4" fill="none" stroke-linecap="round" opacity="0.38" />
+            <path d="M208 118 C213 137 221 157 218 179" stroke={hair.light} stroke-width="3" fill="none" stroke-linecap="round" opacity="0.25" />
           {/if}
         </g>
 
         <!-- Ears -->
-        <g>
+        <g transform="translate({earShift} 0)">
           <ellipse cx="46" cy="132" rx="11" ry="17" fill={skin.base} transform="rotate(-8 46 132)" />
           <path d="M44 126 C48 128 48 136 44 140" stroke={skin.shade} stroke-width="2.2" fill="none" stroke-linecap="round" />
+        </g>
+        <g transform="translate({-earShift} 0)">
           <ellipse cx="194" cy="132" rx="11" ry="17" fill={skin.base} transform="rotate(8 194 132)" />
           <path d="M196 126 C192 128 192 136 196 140" stroke={skin.shade} stroke-width="2.2" fill="none" stroke-linecap="round" />
         </g>
@@ -193,14 +251,12 @@
         <!-- Head -->
         <g class="head">
           <path d="M106 186 L106 212 C106 221 112 226 120 226 C128 226 134 221 134 212 L134 186 Z" fill="url(#neck-{uid})" />
-          <path
-            d="M120 30 C165 30 193 60 196 108 C198 142 188 176 168 195 C153 209 138 214 120 214 C102 214 87 209 72 195 C52 176 42 142 44 108 C47 60 75 30 120 30 Z"
-            fill="url(#skin-{uid})"
-          />
+          <path d={facePath} fill="url(#skin-{uid})" stroke={skin.shade} stroke-width="1" stroke-opacity="0.2" stroke-linejoin="round" />
           <path
             d="M120 37 C154 37 180 57 188 91 C176 72 154 61 120 61 C86 61 64 72 52 91 C60 57 86 37 120 37 Z"
             fill="#fff8ee"
             opacity="0.13"
+            clip-path="url(#face-{uid})"
           />
 
           <!-- Brows -->
@@ -235,25 +291,27 @@
           <path d="M116 143 Q120 148 124 143" stroke={skin.deep} stroke-width="2.4" fill="none" stroke-linecap="round" opacity="0.7" />
 
           <!-- Blush -->
-          <g class="blush">
-            <ellipse cx="76" cy="153" rx="25" ry="14.5" fill="url(#cheek-{uid})" />
-            <ellipse cx="164" cy="153" rx="25" ry="14.5" fill="url(#cheek-{uid})" />
-          </g>
-          <g class="blush-lines" fill="none" stroke={tone.cheek} stroke-width="1.7" stroke-linecap="round">
-            <path d="M62 148 L66 154" />
-            <path d="M69 146 L73 153" />
-            <path d="M76 147 L79 153" />
-            <path d="M178 148 L174 154" />
-            <path d="M171 146 L167 153" />
-            <path d="M164 147 L161 153" />
-          </g>
-          <g class="freckles" fill={skin.deep}>
-            <circle cx="66" cy="160" r="1.1" />
-            <circle cx="73" cy="164" r="0.9" />
-            <circle cx="61" cy="166" r="0.8" />
-            <circle cx="174" cy="160" r="1.1" />
-            <circle cx="167" cy="164" r="0.9" />
-            <circle cx="179" cy="166" r="0.8" />
+          <g clip-path="url(#face-{uid})">
+            <g class="blush">
+              <ellipse cx="76" cy="153" rx="25" ry="14.5" fill="url(#cheek-{uid})" />
+              <ellipse cx="164" cy="153" rx="25" ry="14.5" fill="url(#cheek-{uid})" />
+            </g>
+            <g class="blush-lines" fill="none" stroke={tone.cheek} stroke-width="1.7" stroke-linecap="round">
+              <path d="M62 148 L66 154" />
+              <path d="M69 146 L73 153" />
+              <path d="M76 147 L79 153" />
+              <path d="M178 148 L174 154" />
+              <path d="M171 146 L167 153" />
+              <path d="M164 147 L161 153" />
+            </g>
+            <g class="freckles" fill={skin.deep}>
+              <circle cx="66" cy="160" r="1.1" />
+              <circle cx="73" cy="164" r="0.9" />
+              <circle cx="61" cy="166" r="0.8" />
+              <circle cx="174" cy="160" r="1.1" />
+              <circle cx="167" cy="164" r="0.9" />
+              <circle cx="179" cy="166" r="0.8" />
+            </g>
           </g>
 
           <!-- Mouth -->
@@ -350,7 +408,7 @@
                 <path d="M48 118 C46 124 48 130 52 134" />
                 <path d="M192 118 C194 124 192 130 188 134" />
               </g>
-            {:else}
+            {:else if look.hair === 5}
               <path
                 d="M52 102 C48 68 74 34 118 28 C116 44 118 58 126 68 C140 82 160 76 172 60 C180 75 184 89 184 100 C164 93 146 100 126 105 C108 111 90 107 74 102 C64 100 58 100 52 102 Z"
                 fill="url(#hair-{uid})"
@@ -366,6 +424,71 @@
               <path d="M72 56 C86 41 109 31 133 33" stroke={hair.light} stroke-width="4.5" fill="none" stroke-linecap="round" opacity="0.42" />
               <path d="M103 70 C122 78 143 72 154 57" stroke={hair.dark} stroke-width="2" fill="none" stroke-linecap="round" opacity="0.3" />
               <path d="M52 80 C48 96 49 112 54 126" stroke={hair.light} stroke-width="2.4" fill="none" stroke-linecap="round" opacity="0.28" />
+            {:else if look.hair === 6}
+              <path
+                d="M52 102 C48 68 74 36 114 29 C106 44 104 58 110 68 C126 78 148 70 162 52 C172 68 177 86 178 100 C150 94 122 103 96 112 C82 108 64 104 52 102 Z"
+                fill="url(#hair-{uid})"
+              />
+              <path d="M50 94 C46 108 48 122 55 134 C57 122 58 110 63 99 Z" fill="url(#hair-{uid})" />
+              <path d="M190 94 C194 108 192 122 185 134 C183 122 182 110 177 99 Z" fill="url(#hair-{uid})" />
+              <path d="M70 58 C84 42 106 32 130 33" stroke={hair.light} stroke-width="4.5" fill="none" stroke-linecap="round" opacity="0.42" />
+              <path d="M108 68 C128 79 151 72 163 54" stroke={hair.dark} stroke-width="2" fill="none" stroke-linecap="round" opacity="0.3" />
+            {:else if look.hair === 7}
+              <path
+                d="M51 100 C47 66 73 35 112 29 C104 43 101 56 107 67 C95 77 77 87 58 92 Z"
+                fill="url(#hair-{uid})"
+              />
+              <path
+                d="M189 100 C193 66 167 35 128 29 C136 43 139 56 133 67 C145 77 163 87 182 92 Z"
+                fill="url(#hair-{uid})"
+              />
+              <path d="M52 94 C48 114 52 132 60 148" stroke={hair.base} stroke-width="7" fill="none" stroke-linecap="round" />
+              <path d="M188 94 C192 114 188 132 180 148" stroke={hair.base} stroke-width="7" fill="none" stroke-linecap="round" />
+              <g fill="url(#hair-{uid})">
+                <ellipse cx="57" cy="145" rx="15" ry="19" transform="rotate(-10 57 145)" />
+                <ellipse cx="53" cy="171" rx="16" ry="19" transform="rotate(9 53 171)" />
+                <ellipse cx="49" cy="197" rx="14" ry="17" transform="rotate(-8 49 197)" />
+                <ellipse cx="47" cy="220" rx="12" ry="15" transform="rotate(8 47 220)" />
+                <ellipse cx="183" cy="145" rx="15" ry="19" transform="rotate(10 183 145)" />
+                <ellipse cx="187" cy="171" rx="16" ry="19" transform="rotate(-9 187 171)" />
+                <ellipse cx="191" cy="197" rx="14" ry="17" transform="rotate(8 191 197)" />
+                <ellipse cx="193" cy="220" rx="12" ry="15" transform="rotate(-8 193 220)" />
+              </g>
+              <g stroke={hair.dark} stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.4">
+                <path d="M45 143 Q57 151 70 142" />
+                <path d="M41 169 Q53 177 66 168" />
+                <path d="M37 195 Q49 203 62 194" />
+                <path d="M195 143 Q183 151 170 142" />
+                <path d="M199 169 Q187 177 174 168" />
+                <path d="M203 195 Q191 203 178 194" />
+              </g>
+              <g stroke={hair.light} stroke-width="2" fill="none" stroke-linecap="round" opacity="0.32">
+                <path d="M48 151 C54 146 61 146 67 150" />
+                <path d="M44 177 C50 172 57 172 63 176" />
+                <path d="M192 151 C186 146 179 146 173 150" />
+                <path d="M196 177 C190 172 183 172 177 176" />
+              </g>
+            {:else if look.hair === 8}
+              <path
+                d="M51 100 C47 66 73 35 112 29 C104 43 101 56 107 67 C95 77 77 87 58 92 Z"
+                fill="url(#hair-{uid})"
+              />
+              <path
+                d="M189 100 C193 66 167 35 128 29 C136 43 139 56 133 67 C145 77 163 87 182 92 Z"
+                fill="url(#hair-{uid})"
+              />
+              <path d="M52 96 C48 116 52 134 62 148" stroke={hair.base} stroke-width="7" fill="none" stroke-linecap="round" />
+              <path d="M188 96 C192 116 188 134 178 148" stroke={hair.base} stroke-width="7" fill="none" stroke-linecap="round" />
+              <path d="M69 54 C77 47 89 47 96 54" stroke={hair.light} stroke-width="3" fill="none" stroke-linecap="round" opacity="0.42" />
+              <path d="M144 54 C151 47 163 47 171 54" stroke={hair.light} stroke-width="3" fill="none" stroke-linecap="round" opacity="0.42" />
+            {:else if look.hair === 9}
+              <path
+                d="M53 101 C49 68 75 36 116 29 C108 44 106 58 112 68 C128 78 150 70 164 52 C174 68 179 86 180 100 C152 94 124 104 98 112 C84 108 66 104 53 101 Z"
+                fill="url(#hair-{uid})"
+              />
+              <path d="M50 94 C46 114 50 134 58 150 C60 138 60 122 64 104 Z" fill="url(#hair-{uid})" />
+              <path d="M72 56 C86 41 108 31 132 33" stroke={hair.light} stroke-width="4.5" fill="none" stroke-linecap="round" opacity="0.42" />
+              <path d="M56 96 C51 110 53 123 60 136" stroke={hair.dark} stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.26" />
             {/if}
           </g>
 
@@ -388,6 +511,27 @@
           {:else if look.hair === 5}
             <g transform="translate(56 77) rotate(-14)" fill="#e9bb6c">
               <path d="M0 3.6 C-4.6 -0.7 -3.1 -5.5 0 -4.2 C3.1 -5.5 4.6 -0.7 0 3.6 Z" />
+            </g>
+          {:else if look.hair === 6}
+            <g transform="translate(69 66) rotate(12)" fill="#e9bb6c">
+              <path d="M0 -6 L1.7 -1.8 L6.2 -1.2 L2.8 1.8 L3.8 6.2 L0 3.7 L-3.8 6.2 L-2.8 1.8 L-6.2 -1.2 L-1.7 -1.8 Z" />
+            </g>
+          {:else if look.hair === 7}
+            <g fill="#e9bb6c">
+              <path d="M41 230 Q49 238 57 231 L55 236 Q49 241 43 235 Z" />
+              <path d="M183 230 Q191 238 199 231 L197 236 Q191 241 185 235 Z" />
+            </g>
+          {:else if look.hair === 8}
+            <g fill="#f3d59e">
+              <circle cx="79" cy="12" r="2.4" />
+              <circle cx="161" cy="12" r="2.4" />
+              <path d="M66 48 Q79 55 92 48" stroke="#e9bb6c" stroke-width="3" fill="none" stroke-linecap="round" />
+              <path d="M148 48 Q161 55 174 48" stroke="#e9bb6c" stroke-width="3" fill="none" stroke-linecap="round" />
+            </g>
+          {:else if look.hair === 9}
+            <g transform="translate(181 54) rotate(8)">
+              <rect x="-7" y="-4" width="14" height="8" rx="4" fill="#e9bb6c" />
+              <path d="M-3 -4 L-3 4 M3 -4 L3 4" stroke="#c79a52" stroke-width="1" />
             </g>
           {/if}
         </g>

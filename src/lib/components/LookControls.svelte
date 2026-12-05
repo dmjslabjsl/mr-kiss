@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { BLUSH_TONES, HAIR_COLORS, HAIR_STYLES, SKINS, randomLook } from '../looks';
+  import { BLUSH_TONES, FACE_SHAPES, HAIR_COLORS, HAIR_STYLES, SKINS, randomLook } from '../looks';
   import type { Look } from '../types';
   import Icon from './Icon.svelte';
 
@@ -32,6 +32,24 @@
       <Icon name="sparkle" size={14} />
       Surprise
     </button>
+  </div>
+
+  <div class="group">
+    <span class="label">Face</span>
+    <div class="styles" role="group" aria-label="Face shape">
+      {#each FACE_SHAPES as shape, i}
+        <button
+          type="button"
+          class="style-pill"
+          class:selected={look.face === i}
+          aria-pressed={look.face === i}
+          title={shape.note}
+          onclick={() => set('face', i)}
+        >
+          {shape.name}
+        </button>
+      {/each}
+    </div>
   </div>
 
   <div class="group">

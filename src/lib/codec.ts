@@ -5,8 +5,10 @@ import type { Kiss, Look, Note } from './types';
  * URL payload, version 1 (all integers big-endian):
  *
  *   [0]        version (1)
- *   [1..4]     from look: skin, hair, hairColor, blush
- *   [5..8]     to look:   skin, hair, hairColor, blush
+ *   [1]        from look packed: low 3 bits skin, high 3 bits face shape
+ *   [2..4]     from look: hair, hairColor, blush
+ *   [5]        to look packed: low 3 bits skin, high 3 bits face shape
+ *   [6..8]     to look: hair, hairColor, blush
  *   [9]        from-name byte length (1..16), then UTF-8 bytes
  *   [...]      to-name byte length (1..16), then UTF-8 bytes
  *   [...]      kiss count (0..100)
@@ -142,7 +144,9 @@ function clampInt(value: number, min: number, max: number): number {
 function encodeLook(look: Look, out: number[]): void {
   if (!isValidLook(look))
     throw new CodecError('That avatar look is not available.');
-  out.push(look.skin, look.hair, look.hairColor, look.blush);
+  // Preserve the original four-byte look layout. Older links have zero in
+  // the unused high bits, so they decode as face shape 0 (Round).
+  out.push(look.skin | (look.face << 3), look.hair, look.hairColor, look.blush);
 }
 
 /** Encodes a note to the payload part (without `#v1.`). */
@@ -197,8 +201,10 @@ export function decodeNote(payload: string): DecodeResult {
 
   const readLook = (): Look | null => {
     if (offset + 4 > body.length) return null;
+    const packedSkin = body[offset]!;
     const look = {
-      skin: body[offset]!,
+      skin: packedSkin & 0x07,
+      face: (packedSkin >> 3) & 0x07,
       hair: body[offset + 1]!,
       hairColor: body[offset + 2]!,
       blush: body[offset + 3]!,
