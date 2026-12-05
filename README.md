@@ -82,7 +82,7 @@ After DNS is verified:
 
 ## The flow
 
-1. **Setup** — add a From name and a To name, then optionally tweak face shape, skin, hair style, hair colour, and blush. There are five face shapes, ten hairstyles (including Pixie, Braids, Space buns, and Ponytail), six skin tones, eight hair colours, and six blush palettes. Every look is a set of indices; the preview updates live.
+1. **Setup** — add a From name and a To name, then optionally tweak face shape, skin, hair style, hair colour, and blush. There are five face shapes, fourteen hairstyles (including Pixie, Braids, Space buns, Ponytail, Pigtails, Half-up, Shag, and Hime), six skin tones, eight hair colours, and six blush palettes. Every look is a set of indices; the preview updates live.
 2. **Stage** — the recipient's avatar sits inside a little cameo. Tap (or focus + press Enter/Space) anywhere on their face to land a kiss. Each tap records its position and time gap. The recipient blushes deeper with quick kisses, closes their eyes on contact, and the sender's mini avatar pouts and bounces. Lip marks fade where they land.
 3. **Send** — the note is packed into the URL hash, copied to the clipboard, and offered to the native share sheet where available.
 4. **Receive** — the link opens to a sealed-intro card. One tap starts the replay at the recorded rhythm, with a Replay and **Send one back** action at the end. Sending one back swaps names and looks and clears the kisses.
@@ -105,7 +105,7 @@ The hash is `#v1.<base64url payload>`. Hash fragments are never included in the 
 | 1          | CRC-8 over all preceding bytes                                     |
 
 - Coordinates are normalized to a 0–63 grid over the face box, so a kiss lands in the same relative place on any screen.
-- The first look byte stays backwards compatible: bits 0–2 are skin tone, bits 3–5 are face shape. Pre-face-shape notes wrote zero in the unused high bits, so they decode as the Round face. Hair style indices 0–5 are unchanged; 6–9 append Pixie, Braids, Space buns, and Ponytail. Face shapes are Round, Oval, Square, Heart, and Long.
+- The first look byte stays backwards compatible: bits 0–2 are skin tone, bits 3–5 are face shape. Pre-face-shape notes wrote zero in the unused high bits, so they decode as the Round face. Hair style indices 0–5 are unchanged; 6–13 append Pixie, Braids, Space buns, Ponytail, Pigtails, Half-up, Shag, and Hime. Face shapes are Round, Oval, Square, Heart, and Long.
 - The first kiss has a zero gap. Later gaps are clamped to 81.9 s before encoding and gently shortened to at most 1.4 s during replay, so a receiver never waits through a long thinking pause.
 - Names are counted in grapheme clusters (`Intl.Segmenter`, with an `Array.from` fallback): 12 characters and 16 UTF-8 bytes maximum. A four-emoji name fits; a family emoji usually won't.
 - Decoding validates the version, payload length, CRC, look indices, name bounds, kiss count, and payload length/bounds. Invalid links show a friendly “lost in the mail” screen instead of throwing.

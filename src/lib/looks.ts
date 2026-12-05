@@ -99,6 +99,10 @@ export const HAIR_STYLES: readonly HairStyle[] = [
   { name: 'Braids', note: 'two little plaits' },
   { name: 'Space buns', note: 'double the cozy' },
   { name: 'Ponytail', note: 'up and away' },
+  { name: 'Pigtails', note: 'two low tails' },
+  { name: 'Half-up', note: 'long with a top knot' },
+  { name: 'Shag', note: 'choppy layers' },
+  { name: 'Hime', note: 'blunt fringe & long sides' },
 ];
 
 export const HAIR_COLORS: readonly HairColor[] = [

@@ -43,6 +43,7 @@
           class="style-pill"
           class:selected={look.face === i}
           aria-pressed={look.face === i}
+          aria-label={`${shape.name}, ${shape.note}`}
           title={shape.note}
           onclick={() => set('face', i)}
         >

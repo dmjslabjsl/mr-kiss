@@ -20,7 +20,7 @@ import { FACE_SHAPES } from './looks';
 import type { Look, Note } from './types';
 
 const lo: Look = { face: 0, skin: 0, hair: 0, hairColor: 0, blush: 0 };
-const hi: Look = { face: 4, skin: 5, hair: 9, hairColor: 7, blush: 5 };
+const hi: Look = { face: 4, skin: 5, hair: 13, hairColor: 7, blush: 5 };
 
 function note(overrides: Partial<Note> = {}): Note {
   return {
