@@ -8,6 +8,11 @@ export interface SkinTone {
   highlight: string;
 }
 
+export interface FaceShape {
+  name: string;
+  note: string;
+}
+
 export interface HairStyle {
   name: string;
   note: string;
@@ -74,6 +79,15 @@ export const SKINS: readonly SkinTone[] = [
   },
 ];
 
+/** Index 0 is the original round face, so older links keep their look. */
+export const FACE_SHAPES: readonly FaceShape[] = [
+  { name: 'Round', note: 'soft & even' },
+  { name: 'Oval', note: 'a little longer' },
+  { name: 'Square', note: 'soft jaw' },
+  { name: 'Heart', note: 'wide cheeks, sweet chin' },
+  { name: 'Long', note: 'gently elongated' },
+];
+
 export const HAIR_STYLES: readonly HairStyle[] = [
   { name: 'Fluff', note: 'soft & short' },
   { name: 'Bob', note: 'neat & sweet' },
@@ -81,6 +95,14 @@ export const HAIR_STYLES: readonly HairStyle[] = [
   { name: 'Bun', note: 'up & cozy' },
   { name: 'Curls', note: 'round & springy' },
   { name: 'Waves', note: 'loose & beachy' },
+  { name: 'Pixie', note: 'short & side-swept' },
+  { name: 'Braids', note: 'two little plaits' },
+  { name: 'Space buns', note: 'double the cozy' },
+  { name: 'Ponytail', note: 'up and away' },
+  { name: 'Pigtails', note: 'two low tails' },
+  { name: 'Half-up', note: 'long with a top knot' },
+  { name: 'Shag', note: 'choppy layers' },
+  { name: 'Hime', note: 'blunt fringe & long sides' },
 ];
 
 export const HAIR_COLORS: readonly HairColor[] = [
@@ -141,12 +163,14 @@ export const BLUSH_TONES: readonly BlushTone[] = [
 ];
 
 export const DEFAULT_FROM_LOOK: Look = {
+  face: 0,
   skin: 2,
   hair: 0,
   hairColor: 0,
   blush: 2,
 };
 export const DEFAULT_TO_LOOK: Look = {
+  face: 0,
   skin: 1,
   hair: 2,
   hairColor: 1,
@@ -155,6 +179,9 @@ export const DEFAULT_TO_LOOK: Look = {
 
 export function isValidLook(value: Look): boolean {
   return (
+    Number.isInteger(value.face) &&
+    value.face >= 0 &&
+    value.face < FACE_SHAPES.length &&
     Number.isInteger(value.skin) &&
     value.skin >= 0 &&
     value.skin < SKINS.length &&
@@ -179,6 +206,7 @@ export function randomLook(previous?: Look): Look {
   let guard = 0;
   do {
     next = {
+      face: Math.floor(Math.random() * FACE_SHAPES.length),
       skin: Math.floor(Math.random() * SKINS.length),
       hair: Math.floor(Math.random() * HAIR_STYLES.length),
       hairColor: Math.floor(Math.random() * HAIR_COLORS.length),
@@ -191,6 +219,7 @@ export function randomLook(previous?: Look): Look {
 
 export function sameLook(a: Look, b: Look): boolean {
   return (
+    a.face === b.face &&
     a.skin === b.skin &&
     a.hair === b.hair &&
     a.hairColor === b.hairColor &&

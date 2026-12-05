@@ -1,6 +1,6 @@
 # Mr. Kiss
 
-A little love note, sealed with a kiss.
+A little love note, sealed with a kiss. 
 
 Mr. Kiss lets you design two tiny avatars, tap kisses onto the recipient's face, and send the entire note — names, faces, timing, and every kiss — inside a single URL. No accounts, no database, no server-side love letters.
 
@@ -82,7 +82,7 @@ After DNS is verified:
 
 ## The flow
 
-1. **Setup** — add a From name and a To name, then optionally tweak skin, hair style, hair colour, and blush. Every look is a set of indices; the preview updates live.
+1. **Setup** — add a From name and a To name, then optionally tweak face shape, skin, hair style, hair colour, and blush. There are five face shapes, fourteen hairstyles (including Pixie, Braids, Space buns, Ponytail, Pigtails, Half-up, Shag, and Hime), six skin tones, eight hair colours, and six blush palettes. Every look is a set of indices; the preview updates live.
 2. **Stage** — the recipient's avatar sits inside a little cameo. Tap (or focus + press Enter/Space) anywhere on their face to land a kiss. Each tap records its position and time gap. The recipient blushes deeper with quick kisses, closes their eyes on contact, and the sender's mini avatar pouts and bounces. Lip marks fade where they land.
 3. **Send** — the note is packed into the URL hash, copied to the clipboard, and offered to the native share sheet where available.
 4. **Receive** — the link opens to a sealed-intro card. One tap starts the replay at the recorded rhythm, with a Replay and **Send one back** action at the end. Sending one back swaps names and looks and clears the kisses.
@@ -93,18 +93,19 @@ Sound is off by default. The speaker toggle enables a tiny procedurally generate
 
 The hash is `#v1.<base64url payload>`. Hash fragments are never included in the HTTP request, so the note never reaches a server. Everything is packed into a compact binary payload:
 
-| Bytes      | Field                                                           |
-| ---------- | --------------------------------------------------------------- |
-| 1          | version (`1`)                                                   |
-| 4          | From look: skin, hair style, hair colour, blush (one byte each) |
-| 4          | To look, same layout                                            |
-| 1 + n      | From name byte length (1–16) + UTF-8 bytes                      |
-| 1 + n      | To name byte length (1–16) + UTF-8 bytes                        |
-| 1          | number of kisses (0–100)                                        |
-| 3 × kisses | 6-bit x, 6-bit y, 12-bit time gap (20 ms units)                 |
-| 1          | CRC-8 over all preceding bytes                                  |
+| Bytes      | Field                                                              |
+| ---------- | ------------------------------------------------------------------ |
+| 1          | version (`1`)                                                      |
+| 4          | From look: packed skin + face byte, hair style, hair colour, blush |
+| 4          | To look, same layout                                               |
+| 1 + n      | From name byte length (1–16) + UTF-8 bytes                         |
+| 1 + n      | To name byte length (1–16) + UTF-8 bytes                           |
+| 1          | number of kisses (0–100)                                           |
+| 3 × kisses | 6-bit x, 6-bit y, 12-bit time gap (20 ms units)                    |
+| 1          | CRC-8 over all preceding bytes                                     |
 
 - Coordinates are normalized to a 0–63 grid over the face box, so a kiss lands in the same relative place on any screen.
+- The first look byte stays backwards compatible: bits 0–2 are skin tone, bits 3–5 are face shape. Pre-face-shape notes wrote zero in the unused high bits, so they decode as the Round face. Hair style indices 0–5 are unchanged; 6–13 append Pixie, Braids, Space buns, Ponytail, Pigtails, Half-up, Shag, and Hime. Face shapes are Round, Oval, Square, Heart, and Long.
 - The first kiss has a zero gap. Later gaps are clamped to 81.9 s before encoding and gently shortened to at most 1.4 s during replay, so a receiver never waits through a long thinking pause.
 - Names are counted in grapheme clusters (`Intl.Segmenter`, with an `Array.from` fallback): 12 characters and 16 UTF-8 bytes maximum. A four-emoji name fits; a family emoji usually won't.
 - Decoding validates the version, payload length, CRC, look indices, name bounds, kiss count, and payload length/bounds. Invalid links show a friendly “lost in the mail” screen instead of throwing.
@@ -115,7 +116,7 @@ At the 100-kiss limit a URL produced from a modest origin is roughly 460–520 c
 ## Technical notes
 
 - **Vite + Svelte 5 + TypeScript.** The production bundle is small and static; there is no runtime framework server or native dependency at runtime.
-- **Layered SVG avatars.** Skin, hair (back and front), ears, eyes, brows, nose, blush, mouth, sweater, accessory, and lip marks are separate SVG layers. Blush is a CSS custom property driven by the combo counter, so a continuous blush animation doesn't re-render Svelte components every frame.
+- **Layered SVG avatars.** Face silhouette, skin, hair (back and front), ears, eyes, brows, nose, blush, mouth, sweater, accessory, and lip marks are separate SVG layers. Blush is a CSS custom property driven by the combo counter, so a continuous blush animation doesn't re-render Svelte components every frame.
 - **Motion.** Idle breathing, head sway, and random soft blinks are CSS/SVG. Kiss squish and the mini bounce use the Web Animations API. The replay scheduler uses `requestAnimationFrame` and `performance.now()`, with pause/resume handling when the tab is hidden. `prefers-reduced-motion` disables movement and most transitions, while keeping the replay timing and fades.
 - **Sound.** A small Web Audio synth builds the “mwah” from a filtered noise burst and a falling sine tone on first use. No audio asset is downloaded, and no sound plays before a gesture.
 - **No dependencies on GSAP or Howler.** CSS transitions, the Web Animations API, and Web Audio cover the cozy bits with less JavaScript and no extra network requests. The animation code is deliberately isolated if you want to swap in GSAP or Rive later.
@@ -162,7 +163,7 @@ public/
 
 ## Testing notes
 
-- `pnpm test` covers the codec: unicode names, max names, max kisses, 100-kiss URL size, gap clamping, coordinate clamping, version mismatches, truncation, single-character corruption, and look validation.
+- `pnpm test` covers the codec: unicode names, max names, max kisses, 100-kiss URL size, gap clamping, coordinate clamping, version mismatches, truncation, single-character corruption, look validation, all five face shapes, and a hand-built pre-face-shape link that must still decode as Round.
 - `pnpm check` runs `svelte-check` with zero errors/warnings.
 - The complete flow was exercised in Chrome at 1440×900, 820×1180, 390×844, 320×700, and 844×390, including keyboard kisses, undo, the 100-kiss boundary, clipboard + share sheet, broken links, replay/skip/send-back, and reduced-motion mode.
 - A physical iOS pass is still worth doing before launch, mainly for the native share sheet, haptics (iOS ignores vibration), and Web Audio under Safari's autoplay rules. Everything is structured behind small modules (`sound.ts`, `share.ts`) if you need to adapt those.

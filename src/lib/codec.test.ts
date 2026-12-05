@@ -16,10 +16,11 @@ import {
   shareUrlFor,
   type DecodeResult,
 } from './codec';
+import { FACE_SHAPES } from './looks';
 import type { Look, Note } from './types';
 
-const lo: Look = { skin: 0, hair: 0, hairColor: 0, blush: 0 };
-const hi: Look = { skin: 5, hair: 5, hairColor: 7, blush: 5 };
+const lo: Look = { face: 0, skin: 0, hair: 0, hairColor: 0, blush: 0 };
+const hi: Look = { face: 4, skin: 5, hair: 13, hairColor: 7, blush: 5 };
 
 function note(overrides: Partial<Note> = {}): Note {
   return {
@@ -76,6 +77,46 @@ describe('codec round trips', () => {
     expect(decoded.toLook).toEqual(hi);
   });
 
+  it('round trips every face shape', () => {
+    for (let face = 0; face < FACE_SHAPES.length; face += 1) {
+      const original = note({
+        fromLook: { ...lo, face },
+        toLook: { ...hi, face },
+      });
+      const decoded = expectOk(decodeNote(encodeNote(original)));
+      expect(decoded.fromLook.face).toBe(face);
+      expect(decoded.toLook.face).toBe(face);
+    }
+  });
+
+  it('decodes pre-face-shape v1 links as Round', () => {
+    // Hand-built with the original four-byte look layout (no face bits).
+    // Keeping this fixture makes the format's backwards compatibility explicit.
+    const legacy = decodeHash('#v1.AQIAAAIBAgEAAUEBQgIyIBTJQAaT');
+    expect(legacy).not.toBeNull();
+    const decoded = expectOk(legacy!);
+    expect(decoded.from).toBe('A');
+    expect(decoded.to).toBe('B');
+    expect(decoded.fromLook).toEqual({
+      face: 0,
+      skin: 2,
+      hair: 0,
+      hairColor: 0,
+      blush: 2,
+    });
+    expect(decoded.toLook).toEqual({
+      face: 0,
+      skin: 1,
+      hair: 2,
+      hairColor: 1,
+      blush: 0,
+    });
+    expect(decoded.kisses).toEqual([
+      { x: 12, y: 34, gap: 400 },
+      { x: 50, y: 20, gap: 120 },
+    ]);
+  });
+
   it('round trips random kisses and quantises gaps to 20ms', () => {
     const kisses = Array.from({ length: 12 }, (_, i) => ({
       x: (i * 7) % 64,
@@ -107,7 +148,7 @@ describe('codec round trips', () => {
     const encoded = encodeNote(original);
     const decoded = expectOk(decodeNote(encoded));
     expect(decoded.kisses).toHaveLength(MAX_KISSES);
-    const url = shareUrlFor(original, 'https://mrkiss.app/');
+    const url = shareUrlFor(original, 'https://mrkiss.online/');
     expect(url.length).toBeLessThan(700);
     expect(hashLength(original)).toBe(encoded.length + 4);
     expect(MAX_NAME_BYTES).toBe(16);
@@ -174,6 +215,9 @@ describe('damaged links', () => {
 describe('encoder guard rails', () => {
   it('refuses invalid looks', () => {
     expect(() => encodeNote(note({ toLook: { ...hi, skin: 99 } }))).toThrow();
+    expect(() =>
+      encodeNote(note({ toLook: { ...hi, face: FACE_SHAPES.length } }))
+    ).toThrow();
   });
 
   it('refuses too many kisses', () => {
