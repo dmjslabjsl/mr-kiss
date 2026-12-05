@@ -1,6 +1,6 @@
 # Mr. Kiss
 
-A little love note, sealed with a kiss.
+A little love note, sealed with a kiss. 
 
 Mr. Kiss lets you design two tiny avatars, tap kisses onto the recipient's face, and send the entire note — names, faces, timing, and every kiss — inside a single URL. No accounts, no database, no server-side love letters.
 
